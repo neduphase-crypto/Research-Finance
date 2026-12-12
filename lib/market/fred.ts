@@ -11,8 +11,10 @@ const SERIES: Series[] = [
 ]
 const Obs = z.object({ observations: z.array(z.object({ date: z.string(), value: z.string() })) })
 
+const cleanKey = (v?: string) => (v ?? '').trim().replace(/^["']+|["']+$/g, '').trim()
+
 async function rows(id: string): Promise<{ ok: true; rows: { date: string; v: number }[] } | { ok: false; reason: Reason }> {
-  const key = process.env.FRED_API_KEY
+  const key = cleanKey(process.env.FRED_API_KEY)
   if (!key) return { ok: false, reason: 'not-configured' }
   try {
     const url = `https://api.stlouisfed.org/fred/series/observations?series_id=${id}&api_key=${key}&file_type=json&sort_order=desc&limit=16`
@@ -40,4 +42,19 @@ export async function getIndicators(): Promise<{ items: Indicator[]; error?: Rea
     items.push({ id: s.id, label: s.label, value, unit: '%', period: latest.date, frequency: s.frequency, source: 'FRED' })
   }
   return { items, error: items.length === 0 ? error : undefined }
+}
+
+// Safe diagnostics for the admin status page. Never returns the key itself.
+export async function fredDiagnose() {
+  const raw = process.env.FRED_API_KEY ?? ''
+  const key = cleanKey(raw)
+  if (!key) return { configured: false as const }
+  try {
+    const res = await fetch(`https://api.stlouisfed.org/fred/series/observations?series_id=DGS10&api_key=${key}&file_type=json&limit=1`, { cache: 'no-store' })
+    let message = ''
+    try { message = String((await res.json()).error_message ?? '') } catch {}
+    return { configured: true as const, length: key.length, rawLength: raw.length, status: res.status, message }
+  } catch {
+    return { configured: true as const, length: key.length, rawLength: raw.length, status: 0, message: 'The server could not reach FRED.' }
+  }
 }

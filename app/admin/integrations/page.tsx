@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { provider, WATCH, fmtTime } from '@/lib/market'
-import { getIndicators } from '@/lib/market/fred'
+import { getIndicators, fredDiagnose } from '@/lib/market/fred'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,6 +12,7 @@ export default async function Integrations() {
   const f = await getIndicators()
   const ms2 = Date.now() - t2
   const okM = r.quotes.length > 0, okF = f.items.length > 0
+  const d = okF ? null : await fredDiagnose()
   const box = 'mt-6 rounded-xl border border-line bg-white p-5'
   return (
     <div className="mx-auto max-w-2xl px-6 py-10">
@@ -27,6 +28,7 @@ export default async function Integrations() {
         <h2 className="font-serif text-xl">FRED (rates and economy)</h2>
         <p className="mt-2 text-sm">API key: <strong>{process.env.FRED_API_KEY ? 'configured' : 'missing'}</strong> (never shown)</p>
         <p className="mt-1 text-sm">Connection test: <strong className={okF ? 'text-pos' : 'text-neg'}>{okF ? `working (${f.items.length} of 5 series)` : `failing (${f.error ?? 'unknown'})`}</strong> · {ms2} ms</p>
+        {d && d.configured && <p className="mt-2 text-sm">FRED replied: HTTP {d.status}{d.message ? ` · ${d.message}` : ''} · key length {d.length} (a FRED key has 32 characters){d.rawLength !== d.length ? ' · extra spaces or quotes were removed' : ''}</p>}
         {!process.env.FRED_API_KEY && <p className="mt-3 text-sm text-grey">Add FRED_API_KEY in Vercel under Settings, then Environment Variables, and redeploy.</p>}
       </div>
     </div>

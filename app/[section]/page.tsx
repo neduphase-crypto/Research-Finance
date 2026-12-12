@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 const titles: Record<string, string> = {
   research: 'Research', 'financial-models': 'Financial Models', 'portfolio-strategies': 'Portfolio & Strategies',
-  'market-intelligence': 'Market Intelligence', blog: 'Blog & Insights', publications: 'Publications & Media', about: 'About', contact: 'Contact',
+  'market-intelligence': 'Market Intelligence', publications: 'Publications & Media', about: 'About', contact: 'Contact',
 }
 export const dynamicParams = false
 export function generateStaticParams() { return Object.keys(titles).map((section) => ({ section })) }

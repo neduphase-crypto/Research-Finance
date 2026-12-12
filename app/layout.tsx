@@ -4,7 +4,7 @@ import { DM_Serif_Display, Manrope } from 'next/font/google'
 const serif = DM_Serif_Display({ weight: '400', subsets: ['latin'], variable: '--font-serif' })
 const sans = Manrope({ subsets: ['latin'], variable: '--font-sans' })
 export const metadata = { title: 'Investment Research & Financial Intelligence', description: 'Investment research, financial models, portfolio strategies and insights.' }
-const nav = [['Research', '/research'], ['Financial Models', '/financial-models'], ['Portfolio & Strategies', '/portfolio-strategies'], ['Market Intelligence', '/market-intelligence'], ['Blog & Insights', '/blog'], ['About', '/about'], ['Contact', '/contact']]
+const nav = [['Research', '/research'], ['Financial Models', '/financial-models'], ['Portfolio & Strategies', '/portfolio-strategies'], ['Market Intelligence', '/market-intelligence'], ['Publications & Media', '/publications'], ['Blog & Insights', '/blog'], ['About', '/about'], ['Contact', '/contact']]
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable}`}>

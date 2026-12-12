@@ -21,7 +21,7 @@ export async function ContentDetail({ section, slug }: { section: string; slug: 
   const tags = (p.tags ?? []) as string[]
   return (
     <article className="mx-auto max-w-2xl px-6 py-12">
-      {p.category && <p className="text-xs uppercase tracking-wide text-gold"><Link href={`${path}?category=${encodeURIComponent(p.category)}`}>{p.category}</Link></p>}
+      {p.category && <p className="text-xs uppercase tracking-wide text-goldtext"><Link href={`${path}?category=${encodeURIComponent(p.category)}`}>{p.category}</Link></p>}
       <h1 className="mt-1 font-serif text-4xl">{p.title}</h1>
       {p.subtitle && <p className="mt-2 text-lg text-grey">{p.subtitle}</p>}
       <p className="mt-3 font-mono text-xs text-grey">{p.published_at?.slice(0, 10)}</p>
@@ -42,7 +42,7 @@ export async function ContentDetail({ section, slug }: { section: string; slug: 
         <div className="mt-8 rounded-xl border border-line bg-white p-5">
           <h2 className="font-serif text-xl">Downloads</h2>
           <ul className="mt-3 space-y-2 text-sm">
-            {downloads.map((f) => <li key={f.id}><a href={publicUrl(f.path)} className="text-gold underline" download>{f.description ?? f.path}</a></li>)}
+            {downloads.map((f) => <li key={f.id}><a href={publicUrl(f.path)} className="text-goldtext underline" download>{f.description ?? f.path}</a></li>)}
           </ul>
         </div>
       )}

@@ -16,7 +16,7 @@ export default async function Integrations() {
   const box = 'mt-6 rounded-xl border border-line bg-white p-5'
   return (
     <div className="mx-auto max-w-2xl px-6 py-10">
-      <p className="text-sm"><Link href="/admin" className="text-gold">Dashboard</Link></p>
+      <p className="text-sm"><Link href="/admin" className="text-goldtext">Dashboard</Link></p>
       <h1 className="mt-2 font-serif text-3xl">API integrations</h1>
       <div className={box}>
         <h2 className="font-serif text-xl">{provider.label} (market data and news)</h2>

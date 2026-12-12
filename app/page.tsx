@@ -31,7 +31,7 @@ export default async function Home() {
         </div>
       </section>
       <section className="mx-auto max-w-[1200px] px-6 pt-12" aria-label="Market snapshot">
-        <div className="flex items-baseline justify-between"><h2 className="font-serif text-3xl">Market snapshot</h2><Link href="/market-intelligence" className="text-sm text-gold">Market Intelligence</Link></div>
+        <div className="flex items-baseline justify-between"><h2 className="font-serif text-3xl">Market snapshot</h2><Link href="/market-intelligence" className="text-sm text-goldtext">Market Intelligence</Link></div>
         {q.quotes.length > 0 ? (
           <>
             <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -50,7 +50,7 @@ export default async function Home() {
       {blocks.length === 0 && <p className="mx-auto max-w-[1200px] px-6 pt-12 text-grey">Featured content will appear here.</p>}
       {blocks.map((b) => (
         <section key={b.path} className="mx-auto max-w-[1200px] px-6 pt-12">
-          <div className="flex items-baseline justify-between"><h2 className="font-serif text-3xl">Featured: {b.title}</h2><Link href={b.path} className="text-sm text-gold">View all</Link></div>
+          <div className="flex items-baseline justify-between"><h2 className="font-serif text-3xl">Featured: {b.title}</h2><Link href={b.path} className="text-sm text-goldtext">View all</Link></div>
           <ul className="mt-5 grid gap-4 md:grid-cols-3">
             {b.items.map((i) => (
               <li key={i.slug} className="rounded-xl border border-line bg-white p-5">

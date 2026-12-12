@@ -7,7 +7,7 @@ Public: Home (featured content and market snapshot), Research, Financial Models,
 Admin (`/admin`): secure login, dashboard, create/edit/publish/schedule/archive/delete for every content section, categories and tags, formatted text, file/image/video uploads, About editor, contact inbox, API status (Finnhub and FRED), editable market watchlist.
 
 ## Setup
-1. Create a Supabase project. In the SQL Editor run `supabase/001_init.sql` once, then each statement in `supabase/002_grants_and_storage.sql` and `supabase/003_watchlist.sql` one at a time.
+1. Create a Supabase project. In the SQL Editor run `supabase/001_init.sql` once, then each statement in `supabase/002_grants_and_storage.sql` `supabase/003_watchlist.sql` and `supabase/004_audit_log.sql` one at a time.
 2. In Supabase Authentication, add your user. Then insert a row into `profiles` with that user's id and `is_admin` true (Table Editor).
 3. Environment variables (Vercel: Settings, Environment Variables; locally: `.env.local`):
    - `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (public by design)
@@ -21,3 +21,10 @@ Admin (`/admin`): secure login, dashboard, create/edit/publish/schedule/archive/
 - Market data: quotes and news are cached for 5 minutes and labelled as delayed. Providers are swappable in `lib/market`.
 - Scheduling: set a future "Publish at" date (UTC). The item becomes public automatically at that time.
 - Formatting syntax: `# Heading`, `**bold**`, `*italic*`, `[text](https://...)`, `- list`, `1. list`, `> quote`, `![alt](image link)`.
+
+## Launch checklist
+- Turn off public sign-ups in Supabase (Authentication, sign-in settings) so only users you add can exist.
+- Enable two-factor authentication on your GitHub, Vercel and Supabase accounts.
+- Use a long unique password for the admin user.
+- Add your own domain in Vercel (Settings, Domains), then set `NEXT_PUBLIC_SITE_URL` to it and redeploy.
+- Check your Supabase plan's backup options and export the database regularly.

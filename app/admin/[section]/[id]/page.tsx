@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { supabaseServer } from '@/lib/supabase'
 import { SECTIONS, isSection } from '@/lib/content'
 import Files from '@/components/Files'
+import { logAudit } from '@/lib/audit'
 
 const Schema = z.object({
   title: z.string().min(1).max(200),
@@ -38,6 +39,7 @@ async function save(fd: FormData) {
     ? await sb.from(SECTIONS[section].table).insert({ status: 'draft', ...row })
     : await sb.from(SECTIONS[section].table).update(row).eq('id', id)
   if (error) return back(error.message)
+  await logAudit(id === 'new' ? 'create' : 'update', section, id, d.title)
   revalidatePath('/', 'layout')
   redirect(`/admin/${section}`)
 }
@@ -54,7 +56,7 @@ export default async function Edit({ params, searchParams }: { params: { section
   const input = 'rounded border border-line p-2'
   return (
     <div className="mx-auto max-w-2xl px-6 py-10">
-      <p className="text-sm"><Link href={`/admin/${params.section}`} className="text-gold">Back to {s.title}</Link></p>
+      <p className="text-sm"><Link href={`/admin/${params.section}`} className="text-goldtext">Back to {s.title}</Link></p>
       <h1 className="mt-2 font-serif text-3xl">{row ? 'Edit' : 'New'}: {s.title}</h1>
       {searchParams.err && <p role="alert" className="mt-4 rounded border border-neg p-3 text-sm text-neg">{searchParams.err}</p>}
       <form action={save} className="mt-6 grid gap-3 rounded-xl border border-line bg-white p-5">

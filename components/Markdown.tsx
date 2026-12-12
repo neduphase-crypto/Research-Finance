@@ -8,7 +8,7 @@ function inline(text: string): ReactNode[] {
     const img = p.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/)
     if (img) return /^https:\/\//.test(img[2]) ? <img key={i} src={img[2]} alt={img[1]} className="my-4 rounded-xl" /> : null
     const link = p.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/)
-    if (link) return safe(link[2]) ? <a key={i} href={link[2]} rel="noopener noreferrer" className="text-gold underline">{link[1]}</a> : <Fragment key={i}>{link[1]}</Fragment>
+    if (link) return safe(link[2]) ? <a key={i} href={link[2]} rel="noopener noreferrer" className="text-goldtext underline">{link[1]}</a> : <Fragment key={i}>{link[1]}</Fragment>
     const bold = p.match(/^\*\*([^*]+)\*\*$/)
     if (bold) return <strong key={i}>{bold[1]}</strong>
     const em = p.match(/^\*([^*]+)\*$/)

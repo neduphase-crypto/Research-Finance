@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { supabaseServer } from '@/lib/supabase'
 import { provider } from '@/lib/market'
+import { logAudit } from '@/lib/audit'
 
 const Add = z.object({ symbol: z.string().trim().toUpperCase().regex(/^[A-Z0-9.\-]{1,12}$/), name: z.string().trim().min(1).max(80) })
 const go = (m?: string) => redirect('/admin/watchlist' + (m ? '?err=' + encodeURIComponent(m) : ''))
@@ -17,6 +18,7 @@ async function add(fd: FormData) {
   const sb = supabaseServer()
   const { data: last } = await sb.from('watchlist').select('sort_order').order('sort_order', { ascending: false }).limit(1)
   const { error } = await sb.from('watchlist').insert({ ...p.data, sort_order: ((last?.[0] as any)?.sort_order ?? 0) + 1 })
+  if (!error) await logAudit('add', 'watchlist', p.data.symbol, p.data.name)
   revalidatePath('/', 'layout')
   return go(error ? error.message : undefined)
 }
@@ -29,6 +31,7 @@ async function toggle(fd: FormData) {
 async function remove(fd: FormData) {
   'use server'
   const { error } = await supabaseServer().from('watchlist').delete().eq('id', String(fd.get('id')))
+  if (!error) await logAudit('remove', 'watchlist', String(fd.get('id')))
   revalidatePath('/', 'layout')
   return go(error?.message)
 }
@@ -39,7 +42,7 @@ export default async function Watchlist({ searchParams }: { searchParams: { err?
   const input = 'rounded border border-line p-2'
   return (
     <div className="mx-auto max-w-2xl px-6 py-10">
-      <p className="text-sm"><Link href="/admin" className="text-gold">Dashboard</Link></p>
+      <p className="text-sm"><Link href="/admin" className="text-goldtext">Dashboard</Link></p>
       <h1 className="mt-2 font-serif text-3xl">Watchlist</h1>
       <p className="mt-1 text-sm text-grey">Symbols shown on the Market Intelligence page. Tick Home to show one in the homepage snapshot. Free Finnhub plans cover US-listed symbols.</p>
       {msg && <p role="alert" className="mt-4 rounded border border-neg p-3 text-sm text-neg">{msg}</p>}

@@ -31,6 +31,7 @@ export default async function Dashboard() {
         <Link href="/admin/about" className={linkBtn}>Edit About page</Link>
         <Link href="/admin/integrations" className={linkBtn}>API status</Link>
         <Link href="/admin/watchlist" className={linkBtn}>Watchlist</Link>
+        <Link href="/admin/audit" className={linkBtn}>Audit log</Link>
       </p>
       <ul className="mt-8 grid gap-4 md:grid-cols-2">
         {entries.map(([key, s], i) => {

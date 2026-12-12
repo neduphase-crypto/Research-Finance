@@ -28,7 +28,7 @@ export default async function ContentList({ table, title, base, category, tag }:
       <ul className="mt-8 grid gap-4 md:grid-cols-2">
         {rows.map((p) => (
           <li key={p.slug} className="rounded-xl border border-line bg-white p-5">
-            {p.category && <p className="text-xs uppercase tracking-wide text-gold">{p.category}</p>}
+            {p.category && <p className="text-xs uppercase tracking-wide text-goldtext">{p.category}</p>}
             <h2 className="mt-1 font-serif text-xl">{base ? <Link href={`${base}/${p.slug}`} className="hover:underline">{p.title}</Link> : p.title}</h2>
             {p.summary && <p className="mt-2 text-sm text-grey">{p.summary}</p>}
             {p.published_at && <p className="mt-3 font-mono text-xs text-grey">{new Date(p.published_at).toISOString().slice(0, 10)}</p>}

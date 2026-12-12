@@ -24,10 +24,18 @@ async function save(fd: FormData) {
   const parsed = Schema.safeParse({ title: v('title'), slug: v('slug'), subtitle: v('subtitle'), summary: v('summary'), category: v('category'), body: v('body') })
   if (!parsed.success) return back('Check the fields. The slug may only use lowercase letters, numbers and hyphens.')
   const d = parsed.data
-  const row = { title: d.title, slug: d.slug, subtitle: d.subtitle ?? null, summary: d.summary ?? null, category: d.category ?? null, body: d.body, featured: fd.get('featured') === 'on', updated_at: new Date().toISOString() }
+  const tags = String(fd.get('tags') ?? '').split(',').map((t) => t.trim().toLowerCase()).filter((t) => t && t.length <= 30).slice(0, 10)
+  const row: Record<string, unknown> = { title: d.title, slug: d.slug, subtitle: d.subtitle ?? null, summary: d.summary ?? null, category: d.category ?? null, tags, body: d.body, featured: fd.get('featured') === 'on', updated_at: new Date().toISOString() }
+  const when = String(fd.get('publish_at') ?? '').trim()
+  if (when) {
+    const date = new Date(when + ':00Z')
+    if (isNaN(date.getTime())) return back('Invalid publish date.')
+    row.status = 'published'
+    row.published_at = date.toISOString()
+  }
   const sb = supabaseServer()
   const { error } = id === 'new'
-    ? await sb.from(SECTIONS[section].table).insert({ ...row, status: 'draft' })
+    ? await sb.from(SECTIONS[section].table).insert({ status: 'draft', ...row })
     : await sb.from(SECTIONS[section].table).update(row).eq('id', id)
   if (error) return back(error.message)
   revalidatePath('/', 'layout')
@@ -55,8 +63,13 @@ export default async function Edit({ params, searchParams }: { params: { section
         <input name="slug" placeholder="slug-like-this" required defaultValue={row?.slug ?? ''} className={input} />
         <input name="subtitle" placeholder="Subtitle" defaultValue={row?.subtitle ?? ''} className={input} />
         <input name="category" placeholder="Category" defaultValue={row?.category ?? ''} className={input} />
+        <input name="tags" placeholder="Tags, separated by commas" defaultValue={(row?.tags ?? []).join(', ')} className={input} />
         <textarea name="summary" placeholder="Short summary" rows={2} defaultValue={row?.summary ?? ''} className={input} />
-        <textarea name="body" placeholder="Body" required rows={12} defaultValue={row?.body ?? ''} className={input} />
+        <textarea name="body" placeholder="Body" required rows={14} defaultValue={row?.body ?? ''} className={input} />
+        <p className="text-xs text-grey">Formatting: # Heading, **bold**, *italic*, [link text](https://...), - list item, 1. numbered item, &gt; quote, ![alt text](image link from Files).</p>
+        <label className="grid gap-1 text-sm">Publish at (optional, UTC). A future date schedules the item.
+          <input type="datetime-local" name="publish_at" defaultValue={row?.status === 'published' && row?.published_at ? String(row.published_at).slice(0, 16) : ''} className={input} />
+        </label>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="featured" defaultChecked={!!row?.featured} /> Feature on homepage</label>
         <button className="w-fit rounded-lg bg-navy px-4 py-2 text-warm">Save</button>
       </form>

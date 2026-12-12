@@ -26,7 +26,7 @@ async function remove(fd: FormData) {
 export default async function List({ params, searchParams }: { params: { section: string }; searchParams: { err?: string } }) {
   if (!isSection(params.section)) notFound()
   const s = SECTIONS[params.section]
-  const { data, error } = await supabaseServer().from(s.table).select('id,title,status,featured').order('updated_at', { ascending: false })
+  const { data, error } = await supabaseServer().from(s.table).select('id,title,status,featured,published_at').order('updated_at', { ascending: false })
   const msg = searchParams.err ?? error?.message
   return (
     <div className="mx-auto max-w-[1200px] px-6 py-10">
@@ -40,7 +40,7 @@ export default async function List({ params, searchParams }: { params: { section
         {data?.length === 0 && <li className="p-4 text-grey">Nothing here yet.</li>}
         {data?.map((p: any) => (
           <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
-            <span>{p.title} <span className="ml-2 font-mono text-xs text-grey">{p.status}{p.featured ? ' · featured' : ''}</span></span>
+            <span>{p.title} <span className="ml-2 font-mono text-xs text-grey">{p.status === 'published' && p.published_at && p.published_at > new Date().toISOString() ? `scheduled for ${p.published_at.slice(0, 16).replace('T', ' ')} UTC` : p.status}{p.featured ? ' · featured' : ''}</span></span>
             <div className="flex flex-wrap gap-2 text-sm">
               <Link href={`/admin/${params.section}/${p.id}`} className="rounded border border-line px-3 py-1">Edit</Link>
               {(['published', 'draft', 'archived'] as const).filter((st) => st !== p.status).map((st) => (

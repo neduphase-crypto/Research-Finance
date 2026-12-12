@@ -1,6 +1,18 @@
 import Link from 'next/link'
-const blocks = ['Featured Research', 'Featured Financial Models', 'Featured Insights']
-export default function Home() {
+import { supabaseServer } from '@/lib/supabase'
+
+async function featured(table: string) {
+  const { data } = await supabaseServer().from(table).select('title,slug,summary').eq('featured', true).order('published_at', { ascending: false }).limit(3)
+  return (data ?? []) as { title: string; slug: string; summary: string | null }[]
+}
+
+export default async function Home() {
+  const [research, models, posts] = await Promise.all([featured('research'), featured('financial_models'), featured('blog_posts')])
+  const blocks = [
+    { title: 'Featured Research', items: research, base: '/research' },
+    { title: 'Featured Financial Models', items: models, base: '/financial-models' },
+    { title: 'Featured Insights', items: posts, base: '/blog' },
+  ]
   return (
     <>
       <section className="bg-navy text-warm">
@@ -14,9 +26,18 @@ export default function Home() {
         </div>
       </section>
       {blocks.map((b) => (
-        <section key={b} className="mx-auto max-w-[1200px] px-6 pt-12">
-          <h2 className="font-serif text-3xl">{b}</h2>
-          <p className="mt-4 text-grey">Content will appear here soon.</p>
+        <section key={b.title} className="mx-auto max-w-[1200px] px-6 pt-12">
+          <div className="flex items-baseline justify-between"><h2 className="font-serif text-3xl">{b.title}</h2><Link href={b.base} className="text-sm text-gold">View all</Link></div>
+          {b.items.length === 0 ? <p className="mt-4 text-grey">Nothing featured yet.</p> : (
+            <ul className="mt-5 grid gap-4 md:grid-cols-3">
+              {b.items.map((i) => (
+                <li key={i.slug} className="rounded-xl border border-line bg-white p-5">
+                  <h3 className="font-serif text-lg"><Link href={`${b.base}/${i.slug}`} className="hover:underline">{i.title}</Link></h3>
+                  {i.summary && <p className="mt-2 text-sm text-grey">{i.summary}</p>}
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       ))}
     </>

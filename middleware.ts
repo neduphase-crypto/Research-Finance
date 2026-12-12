@@ -15,12 +15,11 @@ export async function middleware(req: NextRequest) {
   })
   const { data: { user } } = await sb.auth.getUser()
   if (req.nextUrl.pathname !== '/admin/login') {
-    const go = (why: string) => NextResponse.redirect(new URL('/admin/login?why=' + encodeURIComponent(why), req.url))
+    const go = (why: string) => NextResponse.redirect(new URL('/admin/login?why=' + why, req.url))
     if (!user) return go('nouser')
     const { data, error } = await sb.from('profiles').select('is_admin').eq('id', user.id).maybeSingle()
-    if (error) return go('db: ' + error.message)
-    if (!data) return go('no-profile-row')
-    if (!data.is_admin) return go('is_admin-false')
+    if (error) return go('db')
+    if (!data?.is_admin) return go('noadmin')
   }
   return res
 }

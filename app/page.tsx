@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { supabaseServer } from '@/lib/supabase'
 import { SECTIONS } from '@/lib/content'
-import { provider, WATCH, REASONS, fmtTime } from '@/lib/market'
+import { provider, REASONS, fmtTime } from '@/lib/market'
+import { getWatchlist } from '@/lib/market/watch'
 
 async function featured(table: string) {
   const { data } = await supabaseServer().from(table).select('title,slug,summary')
@@ -13,7 +14,8 @@ async function featured(table: string) {
 
 export default async function Home() {
   const secs = Object.values(SECTIONS)
-  const [lists, q] = await Promise.all([Promise.all(secs.map((s) => featured(s.table))), provider.getQuotes(WATCH.slice(0, 4))])
+  const { home } = await getWatchlist()
+  const [lists, q] = await Promise.all([Promise.all(secs.map((s) => featured(s.table))), provider.getQuotes(home)])
   const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
   const blocks = secs.map((s, i) => ({ ...s, items: lists[i] })).filter((b) => b.items.length > 0)
   return (

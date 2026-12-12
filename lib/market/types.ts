@@ -9,3 +9,4 @@ export interface MarketProvider {
   getQuotes(items: Instrument[]): Promise<{ quotes: Quote[]; error?: Reason }>
   getNews(category: string): Promise<{ items: NewsItem[]; error?: Reason }>
 }
+export type Indicator = { id: string; label: string; value: number; unit: '%'; period: string; frequency: string; source: string }

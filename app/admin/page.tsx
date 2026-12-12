@@ -19,6 +19,7 @@ export default async function Dashboard() {
         <h1 className="font-serif text-3xl">Dashboard</h1>
         <form action={signOut}><button className="rounded border border-line px-3 py-1 text-sm">Sign out</button></form>
       </div>
+      <p className="mt-6 text-sm"><Link href="/admin/files" className="rounded border border-line bg-white px-3 py-1">Files &amp; media library</Link></p>
       <ul className="mt-8 grid gap-4 md:grid-cols-2">
         {entries.map(([key, s], i) => {
           const rows = results[i].data ?? []

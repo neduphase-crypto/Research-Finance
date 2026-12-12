@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { supabaseServer } from '@/lib/supabase'
 import { SECTIONS, isSection } from '@/lib/content'
+import Files from '@/components/Files'
 
 const Schema = z.object({
   title: z.string().min(1).max(200),
@@ -59,6 +60,9 @@ export default async function Edit({ params, searchParams }: { params: { section
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="featured" defaultChecked={!!row?.featured} /> Feature on homepage</label>
         <button className="w-fit rounded-lg bg-navy px-4 py-2 text-warm">Save</button>
       </form>
+      {row
+        ? <Files section={params.section} contentId={params.id} table={s.table} canCover />
+        : <p className="mt-6 text-sm text-grey">Save this item first, then you can add files, images and video.</p>}
     </div>
   )
 }

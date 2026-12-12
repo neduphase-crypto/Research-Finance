@@ -1,0 +1,5 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+body { @apply bg-warm text-navy font-sans; }
+a:focus-visible { outline: 2px solid #C5A46D; outline-offset: 2px; }
